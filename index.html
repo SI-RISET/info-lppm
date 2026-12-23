@@ -382,7 +382,7 @@
         cardHTML('Lokasi KKN', fKKN.length, 'fa-map-location-dot', 'border-t-teal-600', totalMhsKKN + ' Mahasiswa');
 
       document.getElementById('chart1Title').textContent = 'Perbandingan Jumlah Kegiatan per Program';
-      drawChart1(['Penelitian', 'Pengabdian', 'Publikasi', 'KKN'], [fPen.length, fPeng.length, fPub.length, fKKN.length], 'bar');
+      drawChart1(['Penelitian', 'Pengabdian', 'Publikasi'], [fPen.length, fPeng.length, fPub.length], 'bar');
 
       // Pie chart total gabungan per tahun
       const yearCounts = {};
