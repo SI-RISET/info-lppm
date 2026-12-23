@@ -412,9 +412,9 @@
         const totalMhs = rows.reduce((a, r) => a + (parseInt(getVal(r, ['jumlah', 'mahasiswa']).replace(/[^0-9]/g,'')) || 0), 0);
         document.getElementById('statsCards').innerHTML =
           cardHTML('Total Lokasi / Desa', rows.length, 'fa-location-dot', 'border-t-emerald-600') +
-          cardHTML('Total Mahasiswa KKN', totalMhs, 'fa-users', 'border-t-amber-500') +
+          cardHTML('Jumlah Kecamatan', Object.keys(countByKey(['kecamatan'])).length, 'fa-map-pin', 'border-t-amber-500') +
           cardHTML('Jumlah Kabupaten/Kota', Object.keys(countByKey(['kabupaten', 'kota'])).length, 'fa-map', 'border-t-sky-600') +
-          cardHTML('Total Angkatan', Object.keys(countByKey(['angkatan'])).length, 'fa-layer-group', 'border-t-teal-600');
+          cardHTML('Total Kelompok', Object.keys(countByKey(['kelompok'])).length, 'fa-layer-group', 'border-t-teal-600');
         document.getElementById('chart1Title').textContent = 'Sebaran Lokasi per Kabupaten/Kota';
         drawChart1(Object.keys(countByKey(['kabupaten', 'kota'])), Object.values(countByKey(['kabupaten', 'kota'])), 'bar');
       } else {
