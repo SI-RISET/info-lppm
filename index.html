@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Info LP2M</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- PapaParse (Baca CSV Google Sheets) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <!-- Chart.js (Grafik Infografis) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- SheetJS (Export Excel) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <!-- jsPDF & AutoTable (Export PDF) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background-color: #f4f7f6; }
+    .hero-bg {
+      background: linear-gradient(135deg, #0b3d34 0%, #115e4e 60%, #0d4a3f 100%);
+      border-bottom-left-radius: 2.5rem;
+      border-bottom-right-radius: 2.5rem;
+    }
+    .nav-btn.active {
+      background-color: #ffffff;
+      color: #0b3d34;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+      transform: translateY(-2px);
+    }
+    .nav-btn {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+    .nav-btn:hover:not(.active) {
+      background-color: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <!-- TOP BAR -->
+  <div class="bg-[#082e27] text-emerald-100 text-xs py-2 px-4 sm:px-8 flex justify-between items-center">
+    <span class="font-medium tracking-wide">PORTAL DATA & INFOGRAFIS LP2M</span>
+    <a id="btnLaporTop" href="https://forms.gle/GANTI_DENGAN_LINK_FORM_KAMU" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-full transition flex items-center gap-1.5">
+      <i class="fa-solid fa-plus-circle"></i> Lapor Mandiri
+    </a>
+  </div>
+
+  <!-- HERO HEADER (Gaya SI DAKON) -->
+  <header class="hero-bg text-white pt-8 pb-24 px-4 sm:px-8 shadow-lg">
+    <div class="max-w-6xl mx-auto">
+      <div class="flex flex-col md:flex-row justify-between items-center gap-4 mb-8">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">
+            Dashboard <span class="text-amber-400">INFO LP2M</span>
+          </h1>
+          <p class="text-emerald-100/80 text-sm mt-1">Pusat Data Penelitian, Pengabdian, Publikasi Ilmiah & KKN</p>
+        </div>
+        <div id="syncStatus" class="text-xs bg-white/10 px-3 py-1.5 rounded-full flex items-center gap-2">
+          <i class="fa-solid fa-spinner fa-spin"></i> Menghubungkan ke Google Sheets...
+        </div>
+      </div>
+
+      <!-- MENU TAB NAVIGASI -->
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4">
+        <button onclick="switchTab('home')" id="tab-home" class="nav-btn active flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-chart-pie text-xl sm:text-2xl"></i>
+          <span>Home</span>
+        </button>
+        <button onclick="switchTab('penelitian')" id="tab-penelitian" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-flask text-xl sm:text-2xl"></i>
+          <span>Penelitian</span>
+        </button>
+        <button onclick="switchTab('pengabdian')" id="tab-pengabdian" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-hands-holding-circle text-xl sm:text-2xl"></i>
+          <span>Pengabdian</span>
+        </button>
+        <button onclick="switchTab('publikasi')" id="tab-publikasi" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-book-open text-xl sm:text-2xl"></i>
+          <span>Publikasi</span>
+        </button>
+        <button onclick="switchTab('kkn')" id="tab-kkn" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-map-location-dot text-xl sm:text-2xl"></i>
+          <span>KKN</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-8 -mt-14 pb-16 space-y-6">
+
+    <!-- KOTAK PENCARIAN & FILTER -->
+    <section class="bg-white rounded-2xl shadow-md p-4 sm:p-6 border border-slate-100">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
+        <div class="md:col-span-5">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Cari Kata Kunci (Judul / Nama / Desa)</label>
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400"></i>
+            <input id="searchInput" type="text" placeholder="Ketik kata kunci pencarian..." oninput="applyFilters()" class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600" />
+          </div>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Tahun</label>
+          <select id="yearFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="">Semua Tahun</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">Filter Fakultas</label>
+          <select id="facultyFilter" onchange="applyFilters()" class="w-full px-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <option value="">Semua Fakultas</option>
+          </select>
+        </div>
+        <div class="md:col-span-1">
+          <button onclick="resetFilters()" title="Reset Filter" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-2.5 rounded-xl transition shadow-sm">
+            <i class="fa-solid fa-rotate-left"></i>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HEADER SEKSI & TOMBOL EXPORT -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2">
+      <div>
+        <h2 id="sectionTitle" class="text-xl font-extrabold text-slate-800">Ringkasan Data LP2M</h2>
+        <p id="sectionSubtitle" class="text-xs text-slate-500">Visualisasi gabungan Penelitian, Pengabdian, Publikasi, KKN & Laporan Mandiri Terverifikasi</p>
+      </div>
+      <div class="flex items-center gap-2" id="exportButtons">
+        <button onclick="exportExcel()" class="bg-white border border-emerald-600 text-emerald-700 hover:bg-emerald-50 text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-excel"></i> Export Excel
+        </button>
+        <button onclick="exportPDF()" class="bg-white border border-rose-500 text-rose-600 hover:bg-rose-50 text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 shadow-sm">
+          <i class="fa-solid fa-file-pdf"></i> Export PDF
+        </button>
+      </div>
+    </div>
+
+    <!-- KARTU STATISTIK (SUMMARY CARDS) -->
+    <section id="statsCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <!-- Diisi otomatis oleh JavaScript -->
+    </section>
+
+    <!-- GRAFIK INFOGRAFIS -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+        <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-chart-column text-emerald-600"></i> <span id="chart1Title">Sebaran Data per Kategori / Fakultas</span>
+        </h3>
+        <div class="relative h-64">
+          <canvas id="chart1"></canvas>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
+        <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
+          <i class="fa-solid fa-chart-pie text-amber-500"></i> <span id="chart2Title">Proporsi Berdasarkan Tahun / Skema</span>
+        </h3>
+        <div class="relative h-64">
+          <canvas id="chart2"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABEL DATA -->
+    <section id="tableSection" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hidden">
+      <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+        <h3 class="text-sm font-bold text-slate-700">Daftar Rincian Data (<span id="rowCount">0</span> baris)</h3>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm" id="dataTable">
+          <thead class="bg-[#0b3d34] text-white text-xs uppercase tracking-wider" id="tableHead"></thead>
+          <tbody class="divide-y divide-slate-100 text-slate-700" id="tableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 pb-8">
+    &copy; 2026 LP2M &bull; Dashboard Data & Infografis Interaktif
+  </footer>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI LINK GOOGLE SHEETS (SUDAH DIISI LINK MILIKMU)
+    // =========================================================================
+    const SHEET_URLS = {
+      penelitian: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=0&single=true&output=csv",
+      pengabdian: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=2028057624&single=true&output=csv",
+      publikasi:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=69625365&single=true&output=csv",
+      mandiri:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=855147747&single=true&output=csv",
+      kkn:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=125831458&single=true&output=csv"
+    };
+
+    // State Data
+    let rawData = { penelitian: [], pengabdian: [], publikasi: [], mandiri: [], kkn: [] };
+    let currentTab = 'home';
+    let filteredRows = [];
+    let chart1Instance = null;
+    let chart2Instance = null;
+
+    // Helper: Ambil nilai kolom tanpa peduli huruf besar/kecil atau spasi
+    function getVal(row, keywords) {
+      for (let key of Object.keys(row)) {
+        const cleanKey = key.toLowerCase().trim();
+        if (keywords.some(kw => cleanKey.includes(kw))) {
+          return (row[key] || "").toString().trim();
+        }
+      }
+      return "";
+    }
+
+    // Load semua CSV dari Google Sheets
+    async function loadAllSheets() {
+      try {
+        const keys = Object.keys(SHEET_URLS);
+        await Promise.all(keys.map(k => fetchCSV(k, SHEET_URLS[k])));
+
+        // Gabungkan Pelaporan Mandiri yang statusnya "Valid" ke Penelitian / Pengabdian
+        rawData.mandiri.forEach(row => {
+          const statusVerif = getVal(row, ['status_verifikasi', 'verifikasi', 'validasi']).toLowerCase();
+          if (statusVerif === 'valid' || statusVerif === 'ok' || statusVerif === 'disetujui') {
+            const jenis = getVal(row, ['jenis', 'kategori']).toLowerCase();
+            row['_sumber'] = 'Mandiri (Terverifikasi)';
+            if (jenis.includes('pengabdian')) {
+              rawData.pengabdian.push(row);
+            } else if (jenis.includes('publikasi')) {
+              rawData.publikasi.push(row);
+            } else {
+              rawData.penelitian.push(row);
+            }
+          }
+        });
+
+        populateFilterOptions();
+        document.getElementById('syncStatus').innerHTML = `<i class="fa-solid fa-circle-check text-emerald-400"></i> Data Tersinkronisasi`;
+        switchTab('home');
+      } catch (err) {
+        console.error(err);
+        document.getElementById('syncStatus').innerHTML = `<i class="fa-solid fa-triangle-exclamation text-amber-400"></i> Gagal memuat sebagian data`;
+      }
+    }
+
+    function fetchCSV(key, url) {
+      return new Promise((resolve) => {
+        Papa.parse(url, {
+          download: true,
+          header: true,
+          skipEmptyLines: true,
+          complete: function(results) {
+            rawData[key] = results.data || [];
+            resolve();
+          },
+          error: function() {
+            rawData[key] = [];
+            resolve();
+          }
+        });
+      });
+    }
+
+    function populateFilterOptions() {
+      const years = new Set();
+      const faculties = new Set();
+      ['penelitian', 'pengabdian', 'publikasi', 'kkn'].forEach(k => {
+        rawData[k].forEach(row => {
+          const y = getVal(row, ['tahun']);
+          const f = getVal(row, ['fakultas', 'unit']);
+          if (y) years.add(y);
+          if (f) faculties.add(f);
+        });
+      });
+
+      const ySelect = document.getElementById('yearFilter');
+      ySelect.innerHTML = `<option value="">Semua Tahun</option>` +
+        Array.from(years).sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+
+      const fSelect = document.getElementById('facultyFilter');
+      fSelect.innerHTML = `<option value="">Semua Fakultas</option>` +
+        Array.from(faculties).sort().map(f => `<option value="${f}">${f}</option>`).join('');
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`tab-${tab}`).classList.add('active');
+
+      const titles = {
+        home: ['Ringkasan Data LP2M', 'Visualisasi gabungan Penelitian, Pengabdian, Publikasi, KKN & Laporan Mandiri Terverifikasi'],
+        penelitian: ['Dashboard Data Penelitian', 'Data Hibah BOPTN & Laporan Penelitian Mandiri Terverifikasi'],
+        pengabdian: ['Dashboard Data Pengabdian', 'Data Pengabdian kepada Masyarakat & Mandiri Terverifikasi'],
+        publikasi: ['Dashboard Publikasi Ilmiah', 'Rekapitulasi Jurnal, Buku, HKI & Karya Ilmiah'],
+        kkn: ['Dashboard Data KKN', 'Sebaran Desa/Lokasi, Angkatan & Jumlah Mahasiswa KKN']
+      };
+      document.getElementById('sectionTitle').textContent = titles[tab][0];
+      document.getElementById('sectionSubtitle').textContent = titles[tab][1];
+
+      applyFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById('searchInput').value = '';
+      document.getElementById('yearFilter').value = '';
+      document.getElementById('facultyFilter').value = '';
+      applyFilters();
+    }
+
+    function filterArray(arr) {
+      const q = document.getElementById('searchInput').value.toLowerCase().trim();
+      const y = document.getElementById('yearFilter').value;
+      const f = document.getElementById('facultyFilter').value;
+
+      return arr.filter(row => {
+        const matchQ = !q || Object.values(row).some(v => (v || "").toString().toLowerCase().includes(q));
+        const matchY = !y || getVal(row, ['tahun']) === y;
+        const matchF = !f || getVal(row, ['fakultas', 'unit']) === f;
+        return matchQ && matchY && matchF;
+      });
+    }
+
+    function applyFilters() {
+      if (currentTab === 'home') {
+        document.getElementById('tableSection').classList.add('hidden');
+        document.getElementById('exportButtons').classList.add('hidden');
+        renderHome();
+      } else {
+        document.getElementById('tableSection').classList.remove('hidden');
+        document.getElementById('exportButtons').classList.remove('hidden');
+        filteredRows = filterArray(rawData[currentTab] || []);
+        renderSubTab(currentTab, filteredRows);
+      }
+    }
+
+    function formatRupiah(num) {
+      return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
+    }
+
+    function sumDana(arr) {
+      return arr.reduce((acc, row) => {
+        const raw = getVal(row, ['dana', 'anggaran', 'biaya']).replace(/[^0-9]/g, '');
+        return acc + (parseInt(raw) || 0);
+      }, 0);
+    }
+
+    function cardHTML(label, value, icon, colorClass, subText = '') {
+      return `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 ${colorClass}">
+          <div class="flex justify-between items-start">
+            <div>
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">${label}</p>
+              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">${value}</h3>
+              ${subText ? `<p class="text-xs text-slate-500 mt-2 font-medium">${subText}</p>` : ''}
+            </div>
+            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-lg text-emerald-700">
+              <i class="fa-solid ${icon}"></i>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const fPen = filterArray(rawData.penelitian);
+      const fPeng = filterArray(rawData.pengabdian);
+      const fPub = filterArray(rawData.publikasi);
+      const fKKN = filterArray(rawData.kkn);
+
+      const totalMhsKKN = fKKN.reduce((a, r) => a + (parseInt(getVal(r, ['jumlah', 'mahasiswa']).replace(/[^0-9]/g,'')) || 0), 0);
+
+      document.getElementById('statsCards').innerHTML =
+        cardHTML('Total Penelitian', fPen.length, 'fa-flask', 'border-t-emerald-600', 'Dana: ' + formatRupiah(sumDana(fPen))) +
+        cardHTML('Total Pengabdian', fPeng.length, 'fa-hands-holding-circle', 'border-t-amber-500', 'Dana: ' + formatRupiah(sumDana(fPeng))) +
+        cardHTML('Publikasi Ilmiah', fPub.length, 'fa-book-open', 'border-t-sky-600', 'Jurnal, Buku & HKI') +
+        cardHTML('Lokasi KKN', fKKN.length, 'fa-map-location-dot', 'border-t-teal-600', totalMhsKKN + ' Mahasiswa');
+
+      document.getElementById('chart1Title').textContent = 'Perbandingan Jumlah Kegiatan per Program';
+      drawChart1(['Penelitian', 'Pengabdian', 'Publikasi', 'KKN'], [fPen.length, fPeng.length, fPub.length, fKKN.length], 'bar');
+
+      // Pie chart total gabungan per tahun
+      const yearCounts = {};
+      [...fPen, ...fPeng, ...fPub, ...fKKN].forEach(r => {
+        const y = getVal(r, ['tahun']) || 'Lainnya';
+        yearCounts[y] = (yearCounts[y] || 0) + 1;
+      });
+      document.getElementById('chart2Title').textContent = 'Distribusi Total Kegiatan per Tahun';
+      drawChart2(Object.keys(yearCounts).sort(), Object.values(yearCounts));
+    }
+
+    function renderSubTab(tab, rows) {
+      const totalDana = sumDana(rows);
+      const countByKey = (kw) => {
+        const map = {};
+        rows.forEach(r => {
+          const val = getVal(r, kw) || 'Tidak Disebutkan';
+          map[val] = (map[val] || 0) + 1;
+        });
+        return map;
+      };
+
+      const facMap = countByKey(['fakultas', 'unit']);
+      const skemaMap = tab === 'kkn' ? countByKey(['kabupaten', 'kota', 'tema']) : countByKey(['skema', 'jenis', 'status']);
+
+      if (tab === 'kkn') {
+        const totalMhs = rows.reduce((a, r) => a + (parseInt(getVal(r, ['jumlah', 'mahasiswa']).replace(/[^0-9]/g,'')) || 0), 0);
+        document.getElementById('statsCards').innerHTML =
+          cardHTML('Total Lokasi / Desa', rows.length, 'fa-location-dot', 'border-t-emerald-600') +
+          cardHTML('Total Mahasiswa KKN', totalMhs, 'fa-users', 'border-t-amber-500') +
+          cardHTML('Jumlah Kabupaten/Kota', Object.keys(countByKey(['kabupaten', 'kota'])).length, 'fa-map', 'border-t-sky-600') +
+          cardHTML('Total Angkatan', Object.keys(countByKey(['angkatan'])).length, 'fa-layer-group', 'border-t-teal-600');
+        document.getElementById('chart1Title').textContent = 'Sebaran Lokasi per Kabupaten/Kota';
+        drawChart1(Object.keys(countByKey(['kabupaten', 'kota'])), Object.values(countByKey(['kabupaten', 'kota'])), 'bar');
+      } else {
+        document.getElementById('statsCards').innerHTML =
+          cardHTML(`Total ${tab.charAt(0).toUpperCase() + tab.slice(1)}`, rows.length, 'fa-folder-open', 'border-t-emerald-600') +
+          cardHTML('Total Dana / Anggaran', formatRupiah(totalDana), 'fa-money-bill-wave', 'border-t-amber-500') +
+          cardHTML('Fakultas Terlibat', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600') +
+          cardHTML('Kategori / Skema', Object.keys(skemaMap).length, 'fa-tags', 'border-t-teal-600');
+        document.getElementById('chart1Title').textContent = 'Sebaran Berdasarkan Fakultas';
+        drawChart1(Object.keys(facMap), Object.values(facMap), 'bar');
+      }
+
+      document.getElementById('chart2Title').textContent = tab === 'kkn' ? 'Proporsi per Tema / Kabupaten' : 'Proporsi Berdasarkan Skema / Kategori';
+      drawChart2(Object.keys(skemaMap), Object.values(skemaMap));
+
+      // Render Tabel
+      document.getElementById('rowCount').textContent = rows.length;
+      const head = document.getElementById('tableHead');
+      const body = document.getElementById('tableBody');
+
+      if (rows.length === 0) {
+        head.innerHTML = '';
+        body.innerHTML = `<tr><td class="p-6 text-center text-slate-400">Tidak ada data yang cocok.</td></tr>`;
+        return;
+      }
+
+      const headers = Object.keys(rows[0]).filter(h => !h.startsWith('_'));
+      head.innerHTML = `<tr>${headers.map(h => `<th class="px-4 py-3 font-semibold whitespace-nowrap">${h}</th>`).join('')}</tr>`;
+      body.innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-50 transition">
+          ${headers.map(h => {
+            const val = r[h] || '-';
+            if (val.toString().startsWith('http')) {
+              return `<td class="px-4 py-3"><a href="${val}" target="_blank" class="text-emerald-700 font-semibold hover:underline"><i class="fa-solid fa-up-right-from-square"></i> Buka Link</a></td>`;
+            }
+            return `<td class="px-4 py-3 whitespace-nowrap max-w-xs truncate" title="${val}">${val}</td>`;
+          }).join('')}
+        </tr>
+      `).join('');
+    }
+
+    function drawChart1(labels, data, type = 'bar') {
+      const ctx = document.getElementById('chart1').getContext('2d');
+      if (chart1Instance) chart1Instance.destroy();
+      chart1Instance = new Chart(ctx, {
+        type: type,
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'Jumlah',
+            data: data,
+            backgroundColor: '#0f766e',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        }
+      });
+    }
+
+    function drawChart2(labels, data) {
+      const ctx = document.getElementById('chart2').getContext('2d');
+      if (chart2Instance) chart2Instance.destroy();
+      chart2Instance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: labels,
+          datasets: [{
+            data: data,
+            backgroundColor: ['#0b3d34', '#f59e0b', '#0284c7', '#10b981', '#e11d48', '#8b5cf6', '#14b8a6']
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, font: { size: 11 } } } }
+        }
+      });
+    }
+
+    // Export ke Excel
+    function exportExcel() {
+      if (!filteredRows.length) return alert('Tidak ada data untuk diunduh.');
+      const ws = XLSX.utils.json_to_sheet(filteredRows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, currentTab.toUpperCase());
+      XLSX.writeFile(wb, `Data_LP2M_${currentTab}.xlsx`);
+    }
+
+    // Export ke PDF
+    function exportPDF() {
+      if (!filteredRows.length) return alert('Tidak ada data untuk diunduh.');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF('l', 'pt', 'a4');
+      doc.setFontSize(14);
+      doc.text(`Laporan Data ${currentTab.toUpperCase()} - LP2M`, 40, 40);
+      const headers = Object.keys(filteredRows[0]).filter(h => !h.startsWith('_'));
+      const body = filteredRows.map(r => headers.map(h => r[h] || '-'));
+      doc.autoTable({ head: [headers], body: body, startY: 60, styles: { fontSize: 8 } });
+      doc.save(`Data_LP2M_${currentTab}.pdf`);
+    }
+
+    // Mulai muat data
+    loadAllSheets();
+  </script>
+</body>
+</html>
