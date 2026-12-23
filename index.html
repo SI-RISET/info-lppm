@@ -48,7 +48,7 @@
 
   <!-- TOP BAR -->
   <div class="bg-[#082e27] text-emerald-100 text-xs py-2 px-4 sm:px-8 flex justify-between items-center">
-    <span class="font-medium tracking-wide">PORTAL DATA & INFOGRAFIS LPPM</span>
+    <span class="font-medium tracking-wide">PORTAL DATA & INFOGRAFIS LPPM UIN Sunan Ampel Surabaya</span>
     <a id="btnLaporTop" href="https://forms.gle/FV4ngSZZTWBbTp9H9" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-full transition flex items-center gap-1.5">
       <i class="fa-solid fa-plus-circle"></i> Lapor Mandiri
     </a>
@@ -131,7 +131,7 @@
     <!-- HEADER SEKSI & TOMBOL EXPORT -->
     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pt-2">
       <div>
-        <h2 id="sectionTitle" class="text-xl font-extrabold text-slate-800">Ringkasan Data LPPM</h2>
+        <h2 id="sectionTitle" class="text-xl font-extrabold text-slate-800">Ringkasan Data LPPM UIN Sunan Ampel Surabaya</h2>
         <p id="sectionSubtitle" class="text-xs text-slate-500">Visualisasi gabungan Penelitian, Pengabdian, Publikasi, KKN & Laporan Mandiri Terverifikasi</p>
       </div>
       <div class="flex items-center gap-2" id="exportButtons">
@@ -185,7 +185,7 @@
   </main>
 
   <footer class="text-center text-xs text-slate-400 pb-8">
-    &copy; 2026 LPPM &bull; Dashboard Data & Infografis Interaktif
+    &copy; 2026 LPPM UIN Sunan Ampel Surabaya &bull; Dashboard Data & Infografis Interaktif
   </footer>
 
   <script>
@@ -294,7 +294,7 @@
       document.getElementById(`tab-${tab}`).classList.add('active');
 
       const titles = {
-        home: ['Ringkasan Data LPPM', 'Visualisasi gabungan Penelitian, Pengabdian, Publikasi, KKN & Laporan Mandiri Terverifikasi'],
+        home: ['Ringkasan Data LPPM UIN Sunan Ampel Surabaya', 'Visualisasi gabungan Penelitian, Pengabdian, Publikasi, KKN & Laporan Mandiri Terverifikasi'],
         penelitian: ['Dashboard Data Penelitian', 'Data Hibah BOPTN & Laporan Penelitian Mandiri Terverifikasi'],
         pengabdian: ['Dashboard Data Pengabdian', 'Data Pengabdian kepada Masyarakat & Mandiri Terverifikasi'],
         publikasi: ['Dashboard Publikasi Ilmiah', 'Rekapitulasi Jurnal, Buku, HKI & Karya Ilmiah'],
@@ -505,7 +505,7 @@
       const ws = XLSX.utils.json_to_sheet(filteredRows);
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, currentTab.toUpperCase());
-      XLSX.writeFile(wb, `Data_LPPM_${currentTab}.xlsx`);
+      XLSX.writeFile(wb, `Data_LPPM UIN Sunan Ampel Surabaya_${currentTab}.xlsx`);
     }
 
     // Export ke PDF
@@ -514,11 +514,11 @@
       const { jsPDF } = window.jspdf;
       const doc = new jsPDF('l', 'pt', 'a4');
       doc.setFontSize(14);
-      doc.text(`Laporan Data ${currentTab.toUpperCase()} - LPPM`, 40, 40);
+      doc.text(`Laporan Data ${currentTab.toUpperCase()} - LPPM UIN Sunan Ampel Surabaya`, 40, 40);
       const headers = Object.keys(filteredRows[0]).filter(h => !h.startsWith('_'));
       const body = filteredRows.map(r => headers.map(h => r[h] || '-'));
       doc.autoTable({ head: [headers], body: body, startY: 60, styles: { fontSize: 8 } });
-      doc.save(`Data_LPPM_${currentTab}.pdf`);
+      doc.save(`Data_LPPM UIN Sunan Ampel Surabaya_${currentTab}.pdf`);
     }
 
     // Mulai muat data
