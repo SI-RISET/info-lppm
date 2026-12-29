@@ -92,6 +92,10 @@
           <i class="fa-solid fa-book-open text-xl sm:text-2xl"></i>
           <span>Publikasi</span>
         </button>
+        <button onclick="switchTab('mora')" id="tab-mora" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
+          <i class="fa-solid fa-award text-xl sm:text-2xl"></i>
+          <span>MORA Funds</span>
+        </button>
         <button onclick="switchTab('kkn')" id="tab-kkn" class="nav-btn flex flex-col items-center justify-center w-24 h-20 sm:w-28 sm:h-24 rounded-2xl text-xs sm:text-sm font-semibold gap-2">
           <i class="fa-solid fa-map-location-dot text-xl sm:text-2xl"></i>
           <span>KKN</span>
@@ -243,11 +247,12 @@
       publikasi:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=69625365&single=true&output=csv",
       mandiri:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=855147747&single=true&output=csv",
       kkn:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=125831458&single=true&output=csv",
-   sk: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=836941706&single=true&output=csv"
+   sk: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=836941706&single=true&output=csv",
+   mora: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=641516622&single=true&output=csv"
     };
 
     // State Data
-    let rawData = { penelitian: [], pengabdian: [], publikasi: [], mandiri: [], kkn: [], sk: [] };
+    let rawData = { penelitian: [], pengabdian: [], publikasi: [], mandiri: [], kkn: [], sk: [], mora: [] };
     let currentTab = 'home';
     let filteredRows = [];
     let chart1Instance = null;
@@ -316,7 +321,7 @@
     function populateFilterOptions() {
       const years = new Set();
       const faculties = new Set();
-      ['penelitian', 'pengabdian', 'publikasi', 'kkn'].forEach(k => {
+      ['penelitian', 'pengabdian', 'publikasi', 'mora', 'kkn'].forEach(k => {
         rawData[k].forEach(row => {
           const y = getVal(row, ['tahun']);
           const f = getVal(row, ['fakultas', 'unit']);
@@ -344,7 +349,8 @@
         penelitian: ['Dashboard Data Penelitian', 'Data Hibah BOPTN & Laporan Penelitian Mandiri Terverifikasi'],
         pengabdian: ['Dashboard Data Pengabdian', 'Data Pengabdian kepada Masyarakat & Mandiri Terverifikasi'],
         publikasi: ['Dashboard Publikasi Ilmiah', 'Rekapitulasi Jurnal, Buku, HKI & Karya Ilmiah'],
-        kkn: ['Dashboard Data KKN', 'Sebaran Desa/Lokasi, Angkatan & Jumlah Mahasiswa KKN']
+        kkn: ['Dashboard Data KKN', 'Sebaran Desa/Lokasi, Angkatan & Jumlah Mahasiswa KKN'],
+        mora: ['Dashboard MORA The Air Funds', 'Data Khusus Program Pendanaan Riset MORA The Air Funds']
       };
       document.getElementById('sectionTitle').textContent = titles[tab][0];
       document.getElementById('sectionSubtitle').textContent = titles[tab][1];
