@@ -185,6 +185,8 @@
         </div>
       </div>
     </section>
+<!-- SEKSI RINGKASAN KHUSUS MORA (HANYA TAMPIL DI HOME) -->
+<section id="homeMoraSection" class="mb-6"></section>
     
 <!-- SEKSI RINGKASAN KHUSUS KKN (HANYA TAMPIL DI HOME) -->
     <section id="homeKknSection" class="bg-gradient-to-r from-[#0b3d34] to-[#115e4e] rounded-2xl shadow-md p-6 text-white hidden">
@@ -391,6 +393,7 @@ const ySelect = document.getElementById('yearFilter');
         document.getElementById('tableSection').classList.add('hidden');
         document.getElementById('exportButtons').classList.add('hidden');
         document.getElementById('homeKknSection').classList.remove('hidden');
+        document.getElementById('homeMoraSection').classList.remove('hidden');
         document.getElementById('chart1ColSelect').classList.add('hidden');
         document.getElementById('chart2ColSelect').classList.add('hidden');
         renderHome();
@@ -398,6 +401,7 @@ const ySelect = document.getElementById('yearFilter');
         document.getElementById('tableSection').classList.remove('hidden');
         document.getElementById('exportButtons').classList.remove('hidden');
         document.getElementById('homeKknSection').classList.add('hidden');
+        document.getElementById('homeMoraSection').classList.add('hidden');
         document.getElementById('chart1ColSelect').classList.remove('hidden');
         document.getElementById('chart2ColSelect').classList.remove('hidden');
         filteredRows = filterArray(rawData[currentTab] || []);
@@ -475,7 +479,42 @@ function renderHome() {
       });
       document.getElementById('chart2Title').textContent = 'Distribusi Riset, Pengabdian & MORA per Tahun';
       drawChart2(Object.keys(yearCounts).sort(), Object.values(yearCounts));
-
+const moraEl = document.getElementById('homeMoraSection');
+      if (moraEl) {
+        const facMora = new Set();
+        fMora.forEach(r => { const f = getVal(r, ['fakultas', 'unit']); if (f) facMora.add(f); });
+        moraEl.innerHTML = `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-100 border-l-4 border-l-sky-600 p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-center gap-4">
+              <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-award"></i>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-800 text-lg">MORA The Air Funds</h3>
+                <p class="text-sm text-slate-500">Program Pendanaan Riset Khusus Kementerian Agama</p>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-6 w-full md:w-auto justify-between md:justify-end border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+              <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Judul</p>
+                <p class="text-xl font-bold text-slate-800">${fMora.length}</p>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Fakultas</p>
+                <p class="text-xl font-bold text-slate-800">${facMora.size}</p>
+              </div>
+              <div>
+                <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Total Dana</p>
+                <p class="text-xl font-bold text-sky-700">${formatRupiah(danaMora)}</p>
+              </div>
+              <button onclick="switchTab('mora')" class="bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+                Lihat Detail MORA <i class="fa-solid fa-arrow-right ml-1"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+  
       const countUnique = (arr, kw) => {
         const s = new Set();
         arr.forEach(r => { const v = getVal(r, kw); if (v) s.add(v); });
