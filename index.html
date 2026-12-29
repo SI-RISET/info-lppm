@@ -168,7 +168,25 @@
         </div>
       </div>
     </section>
-
+    
+<!-- SEKSI RINGKASAN KHUSUS KKN (HANYA TAMPIL DI HOME) -->
+    <section id="homeKknSection" class="bg-gradient-to-r from-[#0b3d34] to-[#115e4e] rounded-2xl shadow-md p-6 text-white hidden">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 mb-4">
+        <div>
+          <h3 class="text-lg font-extrabold flex items-center gap-2">
+            <i class="fa-solid fa-map-location-dot text-amber-400"></i> Ringkasan Program KKN
+          </h3>
+          <p class="text-xs text-emerald-100/80">Dipisahkan dari grafik utama agar skala Riset & Pengabdian tetap proporsional</p>
+        </div>
+        <button onclick="switchTab('kkn')" class="bg-amber-400 hover:bg-amber-300 text-slate-900 text-xs font-bold px-4 py-2 rounded-full transition flex items-center gap-1.5">
+          Lihat Detail KKN <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </div>
+      <div id="homeKknCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </section>
+    
     <!-- TABEL DATA -->
     <section id="tableSection" class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden hidden">
       <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
@@ -330,10 +348,12 @@
       if (currentTab === 'home') {
         document.getElementById('tableSection').classList.add('hidden');
         document.getElementById('exportButtons').classList.add('hidden');
+        document.getElementById('homeKknSection').classList.remove('hidden');
         renderHome();
       } else {
         document.getElementById('tableSection').classList.remove('hidden');
         document.getElementById('exportButtons').classList.remove('hidden');
+        document.getElementById('homeKknSection').classList.add('hidden');
         filteredRows = filterArray(rawData[currentTab] || []);
         renderSubTab(currentTab, filteredRows);
       }
@@ -367,31 +387,45 @@
       `;
     }
 
-    function renderHome() {
+    unction renderHome() {
       const fPen = filterArray(rawData.penelitian);
       const fPeng = filterArray(rawData.pengabdian);
       const fPub = filterArray(rawData.publikasi);
       const fKKN = filterArray(rawData.kkn);
 
-      const totalMhsKKN = fKKN.reduce((a, r) => a + (parseInt(getVal(r, ['jumlah', 'mahasiswa']).replace(/[^0-9]/g,'')) || 0), 0);
-
       document.getElementById('statsCards').innerHTML =
         cardHTML('Total Penelitian', fPen.length, 'fa-flask', 'border-t-emerald-600', 'Dana: ' + formatRupiah(sumDana(fPen))) +
         cardHTML('Total Pengabdian', fPeng.length, 'fa-hands-holding-circle', 'border-t-amber-500', 'Dana: ' + formatRupiah(sumDana(fPeng))) +
         cardHTML('Publikasi Ilmiah', fPub.length, 'fa-book-open', 'border-t-sky-600', 'Jurnal, Buku & HKI') +
-        cardHTML('Lokasi KKN', fKKN.length, 'fa-map-location-dot', 'border-t-teal-600', totalMhsKKN + ' Mahasiswa');
+        cardHTML('Total Program', fPen.length + fPeng.length + fPub.length, 'fa-layer-group', 'border-t-teal-600', 'Gabungan Tri Dharma');
 
-      document.getElementById('chart1Title').textContent = 'Perbandingan Jumlah Kegiatan per Program';
+      document.getElementById('chart1Title').textContent = 'Perbandingan Penelitian, Pengabdian & Publikasi';
       drawChart1(['Penelitian', 'Pengabdian', 'Publikasi'], [fPen.length, fPeng.length, fPub.length], 'bar');
 
-      // Pie chart total gabungan per tahun
       const yearCounts = {};
-      [...fPen, ...fPeng, ...fPub, ...fKKN].forEach(r => {
+      [...fPen, ...fPeng, ...fPub].forEach(r => {
         const y = getVal(r, ['tahun']) || 'Lainnya';
         yearCounts[y] = (yearCounts[y] || 0) + 1;
       });
-      document.getElementById('chart2Title').textContent = 'Distribusi Total Kegiatan per Tahun';
+      document.getElementById('chart2Title').textContent = 'Distribusi Riset & Pengabdian per Tahun';
       drawChart2(Object.keys(yearCounts).sort(), Object.values(yearCounts));
+
+      const countUnique = (arr, kw) => {
+        const s = new Set();
+        arr.forEach(r => { const v = getVal(r, kw); if (v) s.add(v); });
+        return s.size;
+      };
+      const kknBox = (label, val) => `
+        <div class="bg-white/10 backdrop-blur-sm rounded-xl p-4 border border-white/15">
+          <p class="text-[11px] text-emerald-100/80 uppercase font-semibold tracking-wider">${label}</p>
+          <p class="text-2xl font-extrabold text-white mt-1">${val}</p>
+        </div>
+      `;
+      document.getElementById('homeKknCards').innerHTML =
+        kknBox('Total Lokasi / Desa', fKKN.length) +
+        kknBox('Total Kelompok', countUnique(fKKN, ['kelompok'])) +
+        kknBox('Jumlah Kecamatan', countUnique(fKKN, ['kecamatan'])) +
+        kknBox('Kabupaten / Kota', countUnique(fKKN, ['kabupaten', 'kota']));
     }
 
     function renderSubTab(tab, rows) {
