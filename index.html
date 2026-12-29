@@ -380,15 +380,15 @@
       }, 0);
     }
 
-    function cardHTML(label, value, icon, colorClass, subText = '') {
+function cardHTML(label, value, icon, colorClass, subText = '') {
       const isLongText = value.toString().length > 10;
-      const valClass = isLongText ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
+      const valClass = isLongText ? 'text-base sm:text-lg whitespace-nowrap' : 'text-2xl sm:text-3xl';
       return `
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 ${colorClass}">
           <div class="flex justify-between items-start gap-2">
             <div class="min-w-0 flex-1">
               <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">${label}</p>
-              <h3 class="${valClass} font-extrabold text-slate-800 mt-1 break-words leading-tight">${value}</h3>
+              <h3 class="${valClass} font-extrabold text-slate-800 mt-1 leading-tight">${value}</h3>
               ${subText ? `<p class="text-xs text-slate-500 mt-2 font-medium">${subText}</p>` : ''}
             </div>
             <div class="w-10 h-10 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-lg text-emerald-700">
@@ -478,8 +478,10 @@ function countByExactCol(rows, colName) {
       };
 
       const facMap = countByKey(['fakultas', 'unit']);
-      const skemaMap = tab === 'kkn' ? countByKey(['jenis', 'kabupaten', 'kota', 'tema']) : countByKey(['skema', 'jenis', 'status']);
-
+      const klasterMap = tab === 'kkn'
+        ? countByKey(['jenis', 'kabupaten', 'kota', 'tema'])
+        : countByKey(['klaster', 'skema', 'jenis', 'status']);
+      
       if (tab === 'kkn') {
         document.getElementById('statsCards').innerHTML =
           cardHTML('Total Lokasi / Desa', rows.length, 'fa-location-dot', 'border-t-emerald-600') +
@@ -491,7 +493,7 @@ function countByExactCol(rows, colName) {
           cardHTML(`Total ${tab.charAt(0).toUpperCase() + tab.slice(1)}`, rows.length, 'fa-folder-open', 'border-t-emerald-600') +
           cardHTML('Total Dana / Anggaran', formatRupiah(totalDana), 'fa-money-bill-wave', 'border-t-amber-500') +
           cardHTML('Fakultas / Unit Kerja', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600') +
-          cardHTML('Kategori / Skema', Object.keys(skemaMap).length, 'fa-tags', 'border-t-teal-600');
+         cardHTML('Jumlah Klaster', Object.keys(klasterMap).length, 'fa-tags', 'border-t-teal-600');
       }
 
       // Isi opsi dropdown kedua grafik dari kolom Google Sheets (hindari kolom URL/Link/Judul agar grafik rapi)
