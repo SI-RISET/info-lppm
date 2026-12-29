@@ -149,20 +149,28 @@
       <!-- Diisi otomatis oleh JavaScript -->
     </section>
 
-    <!-- GRAFIK INFOGRAFIS -->
+<!-- GRAFIK INFOGRAFIS -->
     <section class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
-        <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-chart-column text-emerald-600"></i> <span id="chart1Title">Sebaran Data per Kategori / Fakultas</span>
-        </h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-chart-column text-emerald-600"></i> <span id="chart1Title">Sebaran Data</span>
+          </h3>
+          <select id="chart1ColSelect" onchange="updateSubCharts()" class="hidden text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </select>
+        </div>
         <div class="relative h-64">
           <canvas id="chart1"></canvas>
         </div>
       </div>
       <div class="bg-white rounded-2xl shadow-sm p-5 border border-slate-100">
-        <h3 class="text-sm font-bold text-slate-700 mb-3 flex items-center gap-2">
-          <i class="fa-solid fa-chart-pie text-amber-500"></i> <span id="chart2Title">Proporsi Berdasarkan Tahun / Skema</span>
-        </h3>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+          <h3 class="text-sm font-bold text-slate-700 flex items-center gap-2">
+            <i class="fa-solid fa-chart-pie text-amber-500"></i> <span id="chart2Title">Proporsi Data</span>
+          </h3>
+          <select id="chart2ColSelect" onchange="updateSubCharts()" class="hidden text-xs bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 font-medium text-slate-600 focus:outline-none focus:ring-2 focus:ring-amber-500">
+          </select>
+        </div>
         <div class="relative h-64">
           <canvas id="chart2"></canvas>
         </div>
@@ -347,11 +355,15 @@
         document.getElementById('tableSection').classList.add('hidden');
         document.getElementById('exportButtons').classList.add('hidden');
         document.getElementById('homeKknSection').classList.remove('hidden');
+        document.getElementById('chart1ColSelect').classList.add('hidden');
+        document.getElementById('chart2ColSelect').classList.add('hidden');
         renderHome();
       } else {
         document.getElementById('tableSection').classList.remove('hidden');
         document.getElementById('exportButtons').classList.remove('hidden');
         document.getElementById('homeKknSection').classList.add('hidden');
+        document.getElementById('chart1ColSelect').classList.remove('hidden');
+        document.getElementById('chart2ColSelect').classList.remove('hidden');
         filteredRows = filterArray(rawData[currentTab] || []);
         renderSubTab(currentTab, filteredRows);
       }
@@ -369,15 +381,17 @@
     }
 
     function cardHTML(label, value, icon, colorClass, subText = '') {
+      const isLongText = value.toString().length > 10;
+      const valClass = isLongText ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl';
       return `
         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100 border-t-4 ${colorClass}">
-          <div class="flex justify-between items-start">
-            <div>
-              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">${label}</p>
-              <h3 class="text-2xl sm:text-3xl font-extrabold text-slate-800 mt-1">${value}</h3>
+          <div class="flex justify-between items-start gap-2">
+            <div class="min-w-0 flex-1">
+              <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider truncate">${label}</p>
+              <h3 class="${valClass} font-extrabold text-slate-800 mt-1 break-words leading-tight">${value}</h3>
               ${subText ? `<p class="text-xs text-slate-500 mt-2 font-medium">${subText}</p>` : ''}
             </div>
-            <div class="w-10 h-10 rounded-xl bg-slate-50 flex items-center justify-center text-lg text-emerald-700">
+            <div class="w-10 h-10 shrink-0 rounded-xl bg-slate-50 flex items-center justify-center text-lg text-emerald-700">
               <i class="fa-solid ${icon}"></i>
             </div>
           </div>
@@ -426,6 +440,32 @@
         kknBox('Kabupaten / Kota', countUnique(fKKN, ['kabupaten', 'kota']));
     }
 
+function countByExactCol(rows, colName) {
+      const map = {};
+      rows.forEach(r => {
+        const val = (r[colName] || '').toString().trim() || 'Tidak Disebutkan';
+        map[val] = (map[val] || 0) + 1;
+      });
+      return map;
+    }
+
+    function updateSubCharts() {
+      if (currentTab === 'home' || !filteredRows.length) return;
+      const col1 = document.getElementById('chart1ColSelect').value;
+      const col2 = document.getElementById('chart2ColSelect').value;
+
+      if (col1) {
+        const m1 = countByExactCol(filteredRows, col1);
+        document.getElementById('chart1Title').textContent = 'Sebaran: ' + col1;
+        drawChart1(Object.keys(m1), Object.values(m1), 'bar');
+      }
+      if (col2) {
+        const m2 = countByExactCol(filteredRows, col2);
+        document.getElementById('chart2Title').textContent = 'Proporsi: ' + col2;
+        drawChart2(Object.keys(m2), Object.values(m2));
+      }
+    }
+
     function renderSubTab(tab, rows) {
       const totalDana = sumDana(rows);
       const countByKey = (kw) => {
@@ -438,29 +478,55 @@
       };
 
       const facMap = countByKey(['fakultas', 'unit']);
-      const skemaMap = tab === 'kkn' ? countByKey(['kabupaten', 'kota', 'tema']) : countByKey(['skema', 'jenis', 'status']);
+      const skemaMap = tab === 'kkn' ? countByKey(['jenis', 'kabupaten', 'kota', 'tema']) : countByKey(['skema', 'jenis', 'status']);
 
       if (tab === 'kkn') {
-        const totalMhs = rows.reduce((a, r) => a + (parseInt(getVal(r, ['jumlah', 'mahasiswa']).replace(/[^0-9]/g,'')) || 0), 0);
         document.getElementById('statsCards').innerHTML =
           cardHTML('Total Lokasi / Desa', rows.length, 'fa-location-dot', 'border-t-emerald-600') +
           cardHTML('Jumlah Kecamatan', Object.keys(countByKey(['kecamatan'])).length, 'fa-map-pin', 'border-t-amber-500') +
           cardHTML('Jumlah Kabupaten/Kota', Object.keys(countByKey(['kabupaten', 'kota'])).length, 'fa-map', 'border-t-sky-600') +
           cardHTML('Total Kelompok', Object.keys(countByKey(['kelompok'])).length, 'fa-layer-group', 'border-t-teal-600');
-        document.getElementById('chart1Title').textContent = 'Sebaran Lokasi per Kabupaten/Kota';
-        drawChart1(Object.keys(countByKey(['kabupaten', 'kota'])), Object.values(countByKey(['kabupaten', 'kota'])), 'bar');
       } else {
         document.getElementById('statsCards').innerHTML =
           cardHTML(`Total ${tab.charAt(0).toUpperCase() + tab.slice(1)}`, rows.length, 'fa-folder-open', 'border-t-emerald-600') +
           cardHTML('Total Dana / Anggaran', formatRupiah(totalDana), 'fa-money-bill-wave', 'border-t-amber-500') +
-          cardHTML('Fakultas Terlibat', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600') +
+          cardHTML('Fakultas / Unit Kerja', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600') +
           cardHTML('Kategori / Skema', Object.keys(skemaMap).length, 'fa-tags', 'border-t-teal-600');
-        document.getElementById('chart1Title').textContent = 'Sebaran Berdasarkan Fakultas';
-        drawChart1(Object.keys(facMap), Object.values(facMap), 'bar');
       }
 
-      document.getElementById('chart2Title').textContent = tab === 'kkn' ? 'Proporsi per Tema / Kabupaten' : 'Proporsi Berdasarkan Skema / Kategori';
-      drawChart2(Object.keys(skemaMap), Object.values(skemaMap));
+      // Isi opsi dropdown kedua grafik dari kolom Google Sheets (hindari kolom URL/Link/Judul agar grafik rapi)
+      if (rows.length > 0) {
+        const allCols = Object.keys(rows[0]).filter(h => !h.startsWith('_'));
+        const chartCols = allCols.filter(h => {
+          const l = h.toLowerCase();
+          return !l.includes('link') && !l.includes('url') && !l.includes('judul') && !l.includes('nama') && !l.includes('ketua');
+        });
+        const colsToUse = chartCols.length ? chartCols : allCols;
+
+        const sel1 = document.getElementById('chart1ColSelect');
+        const sel2 = document.getElementById('chart2ColSelect');
+        const prev1 = sel1.value;
+        const prev2 = sel2.value;
+
+        sel1.innerHTML = colsToUse.map(c => `<option value="${c}">${c}</option>`).join('');
+        sel2.innerHTML = colsToUse.map(c => `<option value="${c}">${c}</option>`).join('');
+
+        // Pilihan default pintar
+        const def1 = tab === 'kkn'
+          ? colsToUse.find(c => c.toLowerCase().includes('kabupaten') || c.toLowerCase().includes('kota'))
+          : colsToUse.find(c => c.toLowerCase().includes('fakultas') || c.toLowerCase().includes('unit'));
+        const def2 = tab === 'kkn'
+          ? colsToUse.find(c => c.toLowerCase().includes('jenis'))
+          : colsToUse.find(c => c.toLowerCase().includes('skema') || c.toLowerCase().includes('status') || c.toLowerCase().includes('tahun'));
+
+        sel1.value = colsToUse.includes(prev1) ? prev1 : (def1 || colsToUse[0]);
+        sel2.value = colsToUse.includes(prev2) ? prev2 : (def2 || colsToUse[1] || colsToUse[0]);
+
+        updateSubCharts();
+      } else {
+        drawChart1([], []);
+        drawChart2([], []);
+      }
 
       // Render Tabel
       document.getElementById('rowCount').textContent = rows.length;
