@@ -323,7 +323,9 @@
       const faculties = new Set();
       ['penelitian', 'pengabdian', 'publikasi', 'mora', 'kkn'].forEach(k => {
         rawData[k].forEach(row => {
-          const y = getVal(row, ['tahun']);
+          const rawY = getVal(row, ['tahun']);
+          const matchY = rawY.match(/\d{4}/);
+          const y = matchY ? matchY[0] : rawY;;
           const f = getVal(row, ['fakultas', 'unit']);
           if (y) years.add(y);
           if (f) faculties.add(f);
@@ -372,7 +374,7 @@
 
       return arr.filter(row => {
         const matchQ = !q || Object.values(row).some(v => (v || "").toString().toLowerCase().includes(q));
-        const matchY = !y || getVal(row, ['tahun']) === y;
+        const matchY = !y || getVal(row, ['tahun']).includes(y);
         const matchF = !f || getVal(row, ['fakultas', 'unit']) === f;
         return matchQ && matchY && matchF;
       });
