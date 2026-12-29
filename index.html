@@ -521,18 +521,26 @@ function countByExactCol(rows, colName) {
         ? countByKey(['jenis', 'kabupaten', 'kota', 'tema'])
         : countByKey(['klaster', 'skema', 'jenis', 'status']);
       
-      if (tab === 'kkn') {
+if (tab === 'kkn') {
+        document.getElementById('statsCards').className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
         document.getElementById('statsCards').innerHTML =
           cardHTML('Total Lokasi / Desa', rows.length, 'fa-location-dot', 'border-t-emerald-600') +
           cardHTML('Jumlah Kecamatan', Object.keys(countByKey(['kecamatan'])).length, 'fa-map-pin', 'border-t-amber-500') +
           cardHTML('Jumlah Kabupaten/Kota', Object.keys(countByKey(['kabupaten', 'kota'])).length, 'fa-map', 'border-t-sky-600') +
           cardHTML('Total Kelompok', Object.keys(countByKey(['kelompok'])).length, 'fa-layer-group', 'border-t-teal-600');
+      } else if (tab === 'mora') {
+        document.getElementById('statsCards').className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+        document.getElementById('statsCards').innerHTML =
+          cardHTML('Total MORA', rows.length, 'fa-award', 'border-t-emerald-600') +
+          cardHTML('Total Dana / Anggaran', formatRupiah(totalDana), 'fa-money-bill-wave', 'border-t-amber-500') +
+          cardHTML('Fakultas Terlibat', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600');
       } else {
+        document.getElementById('statsCards').className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
         document.getElementById('statsCards').innerHTML =
           cardHTML(`Total ${tab.charAt(0).toUpperCase() + tab.slice(1)}`, rows.length, 'fa-folder-open', 'border-t-emerald-600') +
           cardHTML('Total Dana / Anggaran', formatRupiah(totalDana), 'fa-money-bill-wave', 'border-t-amber-500') +
           cardHTML('Fakultas / Unit Kerja', Object.keys(facMap).length, 'fa-building-columns', 'border-t-sky-600') +
-         cardHTML('Jumlah Klaster', Object.keys(klasterMap).length, 'fa-tags', 'border-t-teal-600');
+          cardHTML('Jumlah Klaster', Object.keys(klasterMap).length, 'fa-tags', 'border-t-teal-600');
       }
 
       // Isi opsi dropdown kedua grafik dari kolom Google Sheets (hindari kolom URL/Link/Judul agar grafik rapi)
