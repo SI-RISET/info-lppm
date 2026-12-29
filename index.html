@@ -518,9 +518,9 @@ function countByExactCol(rows, colName) {
           ? colsToUse.find(c => c.toLowerCase().includes('kabupaten') || c.toLowerCase().includes('kota'))
           : colsToUse.find(c => c.toLowerCase().includes('fakultas') || c.toLowerCase().includes('unit'));
         const def2 = tab === 'kkn'
-          ? colsToUse.find(c => c.toLowerCase().includes('jenis'))
-          : colsToUse.find(c => c.toLowerCase().includes('skema') || c.toLowerCase().includes('status') || c.toLowerCase().includes('tahun'));
-
+       ? colsToUse.find(c => c.toLowerCase().includes('jenis'))
+       : colsToUse.find(c => c.toLowerCase().includes('klaster'))
+         || colsToUse.find(c => c.toLowerCase().includes('skema') || c.toLowerCase().includes('status') || c.toLowerCase().includes('tahun'));
         sel1.value = colsToUse.includes(prev1) ? prev1 : (def1 || colsToUse[0]);
         sel2.value = colsToUse.includes(prev2) ? prev2 : (def2 || colsToUse[1] || colsToUse[0]);
 
