@@ -207,9 +207,7 @@
   </footer>
 
   <script>
-    // =========================================================================
-    // KONFIGURASI LINK GOOGLE SHEETS (SUDAH DIISI LINK MILIKMU)
-    // =========================================================================
+    
     const SHEET_URLS = {
       penelitian: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=0&single=true&output=csv",
       pengabdian: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=2028057624&single=true&output=csv",
@@ -387,7 +385,7 @@
       `;
     }
 
-    unction renderHome() {
+    function renderHome() {
       const fPen = filterArray(rawData.penelitian);
       const fPeng = filterArray(rawData.pengabdian);
       const fPub = filterArray(rawData.publikasi);
