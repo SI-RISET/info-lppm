@@ -332,9 +332,13 @@
         });
       });
 
-      const ySelect = document.getElementById('yearFilter');
+const ySelect = document.getElementById('yearFilter');
       ySelect.innerHTML = `<option value="">Semua Tahun</option>` +
         Array.from(years).sort().reverse().map(y => `<option value="${y}">${y}</option>`).join('');
+
+      if ([...ySelect.options].some(opt => opt.value === '2026')) {
+        ySelect.value = '2026';
+      }
 
       const fSelect = document.getElementById('facultyFilter');
       fSelect.innerHTML = `<option value="">Semua Fakultas</option>` +
@@ -440,27 +444,36 @@ function cardHTML(label, value, icon, colorClass, subText = '') {
       `;
     }
 
-    function renderHome() {
+function renderHome() {
       const fPen = filterArray(rawData.penelitian);
       const fPeng = filterArray(rawData.pengabdian);
       const fPub = filterArray(rawData.publikasi);
+      const fMora = filterArray(rawData.mora || []);
       const fKKN = filterArray(rawData.kkn);
 
-      document.getElementById('statsCards').innerHTML =
-        cardHTML('Total Penelitian', fPen.length, 'fa-flask', 'border-t-emerald-600', 'Dana: ' + formatRupiah(sumDana(fPen))) +
-        cardHTML('Total Pengabdian', fPeng.length, 'fa-hands-holding-circle', 'border-t-amber-500', 'Dana: ' + formatRupiah(sumDana(fPeng))) +
-        cardHTML('Publikasi Ilmiah', fPub.length, 'fa-book-open', 'border-t-sky-600', 'Jurnal, Buku & HKI') +
-        cardHTML('Total Program', fPen.length + fPeng.length + fPub.length, 'fa-layer-group', 'border-t-teal-600', 'Gabungan Tri Dharma');
+      const danaPen = sumDana(fPen);
+      const danaPeng = sumDana(fPeng);
+      const danaMora = sumDana(fMora);
+      const totalDanaAll = danaPen + danaPeng + danaMora;
 
-      document.getElementById('chart1Title').textContent = 'Perbandingan Penelitian, Pengabdian & Publikasi';
-      drawChart1(['Penelitian', 'Pengabdian', 'Publikasi'], [fPen.length, fPeng.length, fPub.length], 'bar');
+      document.getElementById('statsCards').className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4';
+      document.getElementById('statsCards').innerHTML =
+        cardHTML('Total Penelitian', fPen.length, 'fa-flask', 'border-t-emerald-600', 'Dana: ' + formatRupiah(danaPen)) +
+        cardHTML('Total Pengabdian', fPeng.length, 'fa-hands-holding-circle', 'border-t-amber-500', 'Dana: ' + formatRupiah(danaPeng)) +
+        cardHTML('MORA The Air Funds', fMora.length, 'fa-award', 'border-t-sky-600', 'Dana: ' + formatRupiah(danaMora)) +
+        cardHTML('Total Program', fPen.length + fPeng.length + fMora.length + fPub.length, 'fa-layer-group', 'border-t-teal-600', 'Dana: ' + formatRupiah(totalDanaAll) + ` (${fPub.length} Publikasi)`);
+
+      document.getElementById('chart1Title').textContent = 'Perbandingan Penelitian, Pengabdian, MORA & Publikasi';
+      drawChart1(['Penelitian', 'Pengabdian', 'MORA Funds', 'Publikasi'], [fPen.length, fPeng.length, fMora.length, fPub.length], 'bar');
 
       const yearCounts = {};
-      [...fPen, ...fPeng, ...fPub].forEach(r => {
-        const y = getVal(r, ['tahun']) || 'Lainnya';
+      [...fPen, ...fPeng, ...fMora, ...fPub].forEach(r => {
+        const rawY = getVal(r, ['tahun']) || 'Lainnya';
+        const matchY = rawY.match(/\d{4}/);
+        const y = matchY ? matchY[0] : rawY;
         yearCounts[y] = (yearCounts[y] || 0) + 1;
       });
-      document.getElementById('chart2Title').textContent = 'Distribusi Riset & Pengabdian per Tahun';
+      document.getElementById('chart2Title').textContent = 'Distribusi Riset, Pengabdian & MORA per Tahun';
       drawChart2(Object.keys(yearCounts).sort(), Object.values(yearCounts));
 
       const countUnique = (arr, kw) => {
