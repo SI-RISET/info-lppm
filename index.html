@@ -47,11 +47,14 @@
 <body class="text-slate-800 antialiased">
 
   <!-- TOP BAR -->
-  <div class="bg-[#082e27] text-emerald-100 text-xs py-2 px-4 sm:px-8 flex justify-between items-center">
-    <span class="font-medium tracking-wide">PORTAL DATA & INFOGRAFIS LPPM UIN SUNAN AMPEL SURABAYA</span>
-   <a id="btnLaporTop" href="https://forms.gle/FV4ngSZZTWBbTp9H9" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-full transition flex items-center gap-1.5 whitespace-nowrap">
-      <i class="fa-solid fa-plus-circle"></i> Lapor Kegiatan Penelitian/PKM Mandiri
-    </a>
+<div class="flex items-center gap-2">
+      <button onclick="openSKModal()" class="bg-white/15 hover:bg-white/25 text-white font-bold px-3 py-1 rounded-full transition flex items-center gap-1.5 whitespace-nowrap">
+        <i class="fa-solid fa-file-pdf text-amber-400"></i> Download SK
+      </button>
+      <a id="btnLaporTop" href="https://forms.gle/FV4ngSZZTWBbTp9H9" target="_blank" class="bg-amber-500 hover:bg-amber-400 text-slate-900 font-bold px-3 py-1 rounded-full transition flex items-center gap-1.5 whitespace-nowrap">
+        <i class="fa-solid fa-plus-circle"></i> Lapor Kegiatan Penelitian/PKM Mandiri
+      </a>
+    </div>
   </div>
 
   <!-- HERO HEADER (Gaya SI DAKON) -->
@@ -209,7 +212,23 @@
     </section>
 
   </main>
-
+<!-- MODAL ARSIP SK -->
+  <div id="skModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="bg-[#0b3d34] text-white px-6 py-4 flex justify-between items-center">
+        <div>
+          <h3 class="font-extrabold text-lg flex items-center gap-2">
+            <i class="fa-solid fa-folder-open text-amber-400"></i> Arsip & Download SK
+          </h3>
+          <p class="text-xs text-emerald-100/80">SK Penelitian, PKM & Publikasi LPPM UINSA</p>
+        </div>
+        <button onclick="closeSKModal()" class="text-white/80 hover:text-white text-xl font-bold px-2">&times;</button>
+      </div>
+      <div id="skModalBody" class="p-6 overflow-y-auto space-y-4">
+        <p class="text-sm text-slate-400 text-center">Memuat daftar SK...</p>
+      </div>
+    </div>
+  </div>
   <footer class="text-center text-xs text-slate-400 pb-8">
     &copy; 2026 LPPM UIN Sunan Ampel Surabaya &bull; Dashboard Data & Infografis Interaktif
   </footer>
@@ -221,11 +240,12 @@
       pengabdian: "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=2028057624&single=true&output=csv",
       publikasi:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=69625365&single=true&output=csv",
       mandiri:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=855147747&single=true&output=csv",
-      kkn:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=125831458&single=true&output=csv"
+      kkn:        "https://docs.google.com/spreadsheets/d/e/2PACX-1vQNJN_NC8gGcHCXmjxf5_MaKz-G3M78RJzP5UsqfhCkb1eHrO6UKy8sTgoLFjNHWpI18hHTJpk9QI-v/pub?gid=125831458&single=true&output=csv",
+   sk: "PASTE_LINK_CSV_TAB_SK_DI_SINI"
     };
 
     // State Data
-    let rawData = { penelitian: [], pengabdian: [], publikasi: [], mandiri: [], kkn: [] };
+    let rawData = { penelitian: [], pengabdian: [], publikasi: [], mandiri: [], kkn: [], sk: [] };
     let currentTab = 'home';
     let filteredRows = [];
     let chart1Instance = null;
@@ -622,6 +642,65 @@ function countByExactCol(rows, colName) {
     }
 
     // Mulai muat data
+    function openSKModal() {
+      document.getElementById('skModal').classList.remove('hidden');
+      const body = document.getElementById('skModalBody');
+      const list = rawData.sk || [];
+
+      if (!list.length) {
+        body.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Belum ada data SK yang dimuat.</p>`;
+        return;
+      }
+
+      const grouped = {};
+      list.forEach(row => {
+        const th = getVal(row, ['tahun']) || 'Lainnya';
+        if (!grouped[th]) grouped[th] = [];
+        grouped[th].push(row);
+      });
+
+      const badgeColor = (kat) => {
+        const k = kat.toLowerCase();
+        if (k.includes('gabungan')) return 'bg-slate-200 text-slate-800';
+        if (k.includes('pkm & publikasi')) return 'bg-sky-100 text-sky-800';
+        if (k.includes('publikasi')) return 'bg-purple-100 text-purple-800';
+        if (k.includes('pkm') || k.includes('pengabdian')) return 'bg-emerald-100 text-emerald-800';
+        return 'bg-amber-100 text-amber-800';
+      };
+
+      const years = Object.keys(grouped).sort().reverse();
+      body.innerHTML = years.map(th => `
+        <div>
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg mb-2">
+            Tahun ${th}
+          </h4>
+          <div class="space-y-2">
+            ${grouped[th].map(item => {
+              const kat = getVal(item, ['kategori', 'jenis']) || 'Umum';
+              const nama = getVal(item, ['nama', 'judul', 'sk']) || 'Dokumen SK';
+              const link = getVal(item, ['link', 'url', 'pdf', 'file']);
+              return `
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 border border-slate-100 rounded-xl hover:bg-slate-50 transition">
+                  <div>
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeColor(kat)}">${kat}</span>
+                    <p class="text-sm font-semibold text-slate-800 mt-1">${nama}</p>
+                  </div>
+                  ${link ? `
+                    <a href="${link}" target="_blank" class="shrink-0 bg-[#0b3d34] hover:bg-[#115e4e] text-white text-xs font-bold px-3.5 py-2 rounded-lg transition flex items-center gap-1.5 justify-center">
+                      <i class="fa-solid fa-download"></i> Download PDF
+                    </a>
+                  ` : `<span class="text-xs text-slate-400 italic">Link belum tersedia</span>`}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function closeSKModal() {
+      document.getElementById('skModal').classList.add('hidden');
+    }
     loadAllSheets();
   </script>
 </body>
