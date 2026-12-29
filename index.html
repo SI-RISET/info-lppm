@@ -401,10 +401,19 @@
       return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
     }
 
-    function sumDana(arr) {
+   function sumDana(arr) {
       return arr.reduce((acc, row) => {
-        const raw = getVal(row, ['dana', 'anggaran', 'biaya']).replace(/[^0-9]/g, '');
-        return acc + (parseInt(raw) || 0);
+        const raw = getVal(row, ['nominal', 'anggaran', 'biaya', 'jumlah dana']).replace(/[^0-9]/g, '');
+        if (raw) return acc + (parseInt(raw) || 0);
+        // Fallback: cari kolom 'dana' yang bukan 'tahun'
+        for (let key of Object.keys(row)) {
+          const k = key.toLowerCase();
+          if (k.includes('dana') && !k.includes('tahun')) {
+            const v = (row[key] || '').toString().replace(/[^0-9]/g, '');
+            return acc + (parseInt(v) || 0);
+          }
+        }
+        return acc;
       }, 0);
     }
 
