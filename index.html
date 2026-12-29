@@ -374,7 +374,9 @@
 
       return arr.filter(row => {
         const matchQ = !q || Object.values(row).some(v => (v || "").toString().toLowerCase().includes(q));
-        const matchY = !y || getVal(row, ['tahun']).includes(y);
+        const rawYear = getVal(row, ['tahun']);
+        const startYear = (rawYear.match(/\d{4}/) || [''])[0];
+        const matchY = !y || startYear === y;
         const matchF = !f || getVal(row, ['fakultas', 'unit']) === f;
         return matchQ && matchY && matchF;
       });
